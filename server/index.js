@@ -30,7 +30,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",                // local
-      "https://memehub-frontend.vercel.app", // CHANGE after Vercel deploy
+      "https://memex-hubs.vercel.app", // CHANGE after Vercel deploy
     ],
     credentials: true,
   })
