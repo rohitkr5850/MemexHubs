@@ -37,6 +37,10 @@ app.use(
 );
 
 // ===== ROUTES =====
+app.get("/test", (req, res) => {
+  res.send("Backend working!");
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/memes', memeRoutes);
