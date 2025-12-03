@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 dotenv.config();
+
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
@@ -16,51 +17,53 @@ import aiRoutes from './routes/ai.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-
-
-
 // Initialize express app
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// ===== MIDDLWARES =====
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(cors());
 
-// Routes
+// ===== CORRECT CORS (Required for Render + Vercel + Google Login) =====
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",                // local
+      "https://memehub-frontend.vercel.app", // CHANGE after Vercel deploy
+    ],
+    credentials: true,
+  })
+);
+
+// ===== ROUTES =====
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/memes', memeRoutes);
 app.use('/api/ai', aiRoutes);
 
-// // Static files for production
-// if (process.env.NODE_ENV === 'production') {
-//   app.use(express.static(path.join(__dirname, '../src/dist')));
-// app.get('*', (req, res) => {
-//   res.sendFile(path.resolve(__dirname, '../src/dist', 'index.html'));
-// });
-// }
-
-// Connect to MongoDB and start server
+// ===== MONGO CONNECT =====
 mongoose
-  .connect(process.env.MONGODB_URI || 'mongodb+srv://memehub:uWtyjFlpRJJAZajg@cluster0.iow4is3.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0')
+  .connect(process.env.MONGODB_URI) // ONLY ENV — NO HARD CODE
   .then(() => {
-    console.log('Connected to MongoDB');
+    console.log("Connected to MongoDB");
+
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
   })
-  .catch((error) => {
-    console.error('Failed to connect to MongoDB', error);
+  .catch((err) => {
+    console.error("MongoDB Connection Failed", err.message);
   });
 
-// Error handling middleware
+// ===== ERROR HANDLER =====
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error("Error:", err.stack);
+
   res.status(500).json({
-    message: 'Something went wrong!',
-    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+    message: "Internal Server Error",
+    error:
+      process.env.NODE_ENV === "development" ? err.message : undefined,
   });
 });
 
